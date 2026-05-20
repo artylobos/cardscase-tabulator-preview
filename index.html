@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cardscase NBA Inventory Preview</title>
+    <link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator_midnight.min.css" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --navy: #081525;
+        --panel: #0d1d32;
+        --line: #1f3149;
+        --text: #edf5ff;
+        --muted: #96a9c2;
+        --orange: #ff8a3d;
+        --green: #4fd186;
+        --blue: #5aa7ff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--navy);
+        color: var(--text);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        letter-spacing: 0;
+      }
+
+      main {
+        width: min(1280px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 28px 0 36px;
+      }
+
+      .topbar {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 18px;
+        align-items: end;
+        margin-bottom: 18px;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: clamp(24px, 3vw, 34px);
+        line-height: 1.1;
+        letter-spacing: 0;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(120px, 1fr));
+        gap: 10px;
+      }
+
+      .metric {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        padding: 12px 14px;
+        min-width: 0;
+      }
+
+      .metric span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 5px;
+      }
+
+      .metric strong {
+        display: block;
+        font-size: 20px;
+        line-height: 1.15;
+        white-space: nowrap;
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: minmax(260px, 1fr) auto auto;
+        gap: 10px;
+        align-items: center;
+        margin: 16px 0;
+      }
+
+      input,
+      select {
+        width: 100%;
+        height: 40px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #0a1728;
+        color: var(--text);
+        padding: 0 12px;
+        font: inherit;
+        outline: none;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: var(--orange);
+      }
+
+      .table-shell {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--panel);
+      }
+
+      #cards-table {
+        min-height: 640px;
+      }
+
+      .player-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        color: #081525;
+        background: var(--orange);
+        font-weight: 800;
+      }
+
+      .player-name {
+        font-weight: 700;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .card-title {
+        color: var(--muted);
+        font-size: 12px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .grade-pill,
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 56px;
+        height: 24px;
+        border-radius: 999px;
+        padding: 0 9px;
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+
+      .grade-pill {
+        color: var(--orange);
+        background: rgba(255, 138, 61, 0.12);
+      }
+
+      .status-pill.live {
+        color: var(--green);
+        background: rgba(79, 209, 134, 0.12);
+      }
+
+      .status-pill.draft {
+        color: var(--blue);
+        background: rgba(90, 167, 255, 0.12);
+      }
+
+      .price {
+        color: var(--orange);
+        font-weight: 800;
+      }
+
+      .tabulator {
+        background: transparent;
+        border: none;
+        color: var(--text);
+      }
+
+      .tabulator .tabulator-header {
+        border-bottom: 1px solid var(--line);
+        background: #0a1728;
+      }
+
+      .tabulator .tabulator-header .tabulator-col {
+        background: #0a1728;
+        border-right: 1px solid var(--line);
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .tabulator .tabulator-row {
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .tabulator .tabulator-row.tabulator-row-even {
+        background: #0b1a2d;
+      }
+
+      .tabulator .tabulator-row:hover {
+        background: #132844;
+      }
+
+      .tabulator .tabulator-cell {
+        border-right: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+      }
+
+      .tabulator .tabulator-footer {
+        background: #0a1728;
+        border-top: 1px solid var(--line);
+      }
+
+      .tabulator .tabulator-page {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--text);
+        border-radius: 6px;
+        min-width: 32px;
+      }
+
+      .tabulator .tabulator-page.active {
+        background: var(--orange);
+        color: #081525;
+      }
+
+      @media (max-width: 860px) {
+        main {
+          width: min(100vw - 20px, 1280px);
+          padding-top: 18px;
+        }
+
+        .topbar,
+        .toolbar {
+          grid-template-columns: 1fr;
+          align-items: stretch;
+        }
+
+        .metrics {
+          grid-template-columns: 1fr;
+        }
+
+        #cards-table {
+          min-height: 560px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="topbar">
+        <div>
+          <h1>NBA Card Inventory</h1>
+          <p class="subtitle">Standalone Tabulator preview using mock cards, sortable columns, search, filters, and pagination.</p>
+        </div>
+        <div class="metrics">
+          <div class="metric"><span>Total Value</span><strong id="total-value">$0</strong></div>
+          <div class="metric"><span>Average Grade</span><strong id="avg-grade">0.0</strong></div>
+          <div class="metric"><span>Active Cards</span><strong id="active-count">0</strong></div>
+        </div>
+      </section>
+
+      <section class="toolbar" aria-label="Card inventory controls">
+        <input id="global-search" type="search" placeholder="Search player, set, team, or card title" />
+        <select id="grade-filter" aria-label="Grade filter">
+          <option value="">All grades</option>
+          <option value="10">Gem Mint 10</option>
+          <option value="9">Mint 9</option>
+          <option value="8">NM-MT 8</option>
+        </select>
+        <select id="status-filter" aria-label="Status filter">
+          <option value="">All statuses</option>
+          <option value="Live">Live</option>
+          <option value="Draft">Draft</option>
+        </select>
+      </section>
+
+      <section class="table-shell">
+        <div id="cards-table"></div>
+      </section>
+    </main>
+
+    <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+    <script>
+      const cards = [
+        { id: 1, player: "Victor Wembanyama", team: "Spurs", title: "2023 Prizm Silver Rookie", set: "Panini Prizm", grade: 10, price: 12800, date: "2026-05-18", status: "Live" },
+        { id: 2, player: "LeBron James", team: "Lakers", title: "2003 Topps Chrome Rookie", set: "Topps Chrome", grade: 9, price: 28500, date: "2026-05-14", status: "Live" },
+        { id: 3, player: "Stephen Curry", team: "Warriors", title: "2009 Bowman 48 Rookie", set: "Bowman", grade: 9, price: 9200, date: "2026-05-12", status: "Draft" },
+        { id: 4, player: "Luka Doncic", team: "Lakers", title: "2018 Optic Holo Rookie", set: "Donruss Optic", grade: 10, price: 7400, date: "2026-05-11", status: "Live" },
+        { id: 5, player: "Anthony Edwards", team: "Timberwolves", title: "2020 Select Courtside", set: "Select", grade: 9, price: 3100, date: "2026-05-09", status: "Live" },
+        { id: 6, player: "Nikola Jokic", team: "Nuggets", title: "2015 Prizm Rookie", set: "Panini Prizm", grade: 8, price: 2650, date: "2026-05-07", status: "Draft" },
+        { id: 7, player: "Jayson Tatum", team: "Celtics", title: "2017 Mosaic Rookie", set: "Mosaic", grade: 10, price: 3950, date: "2026-05-06", status: "Live" },
+        { id: 8, player: "Shai Gilgeous-Alexander", team: "Thunder", title: "2018 Prizm Ruby Wave", set: "Panini Prizm", grade: 9, price: 4100, date: "2026-05-04", status: "Live" },
+        { id: 9, player: "Kevin Durant", team: "Suns", title: "2007 Topps Chrome Refractor", set: "Topps Chrome", grade: 8, price: 8800, date: "2026-05-02", status: "Draft" },
+        { id: 10, player: "Ja Morant", team: "Grizzlies", title: "2019 Optic Rated Rookie", set: "Donruss Optic", grade: 10, price: 1750, date: "2026-04-30", status: "Live" },
+        { id: 11, player: "Caitlin Clark", team: "Fever", title: "2024 Prizm Silver Rookie", set: "Panini Prizm", grade: 10, price: 5600, date: "2026-04-29", status: "Live" },
+        { id: 12, player: "Paolo Banchero", team: "Magic", title: "2022 National Treasures RPA", set: "National Treasures", grade: 9, price: 2350, date: "2026-04-27", status: "Draft" },
+        { id: 13, player: "Giannis Antetokounmpo", team: "Bucks", title: "2013 Hoops Rookie", set: "NBA Hoops", grade: 9, price: 4700, date: "2026-04-25", status: "Live" },
+        { id: 14, player: "Kobe Bryant", team: "Lakers", title: "1996 Topps Chrome Rookie", set: "Topps Chrome", grade: 8, price: 13800, date: "2026-04-22", status: "Live" },
+        { id: 15, player: "Michael Jordan", team: "Bulls", title: "1986 Fleer Rookie", set: "Fleer", grade: 8, price: 112000, date: "2026-04-20", status: "Draft" },
+        { id: 16, player: "Devin Booker", team: "Suns", title: "2015 Prizm Rookie", set: "Panini Prizm", grade: 10, price: 2200, date: "2026-04-18", status: "Live" },
+        { id: 17, player: "Tyrese Haliburton", team: "Pacers", title: "2020 Optic Blue Velocity", set: "Donruss Optic", grade: 9, price: 1150, date: "2026-04-16", status: "Live" },
+        { id: 18, player: "Jalen Brunson", team: "Knicks", title: "2018 Prizm Rookie", set: "Panini Prizm", grade: 9, price: 980, date: "2026-04-15", status: "Draft" },
+        { id: 19, player: "Zion Williamson", team: "Pelicans", title: "2019 Mosaic Genesis", set: "Mosaic", grade: 8, price: 1800, date: "2026-04-11", status: "Live" },
+        { id: 20, player: "Trae Young", team: "Hawks", title: "2018 Select Premier Rookie", set: "Select", grade: 10, price: 1600, date: "2026-04-09", status: "Live" },
+        { id: 21, player: "Dwyane Wade", team: "Heat", title: "2003 Upper Deck Rookie", set: "Upper Deck", grade: 9, price: 2400, date: "2026-04-08", status: "Live" },
+        { id: 22, player: "Dirk Nowitzki", team: "Mavericks", title: "1998 Topps Chrome Rookie", set: "Topps Chrome", grade: 8, price: 5200, date: "2026-04-05", status: "Draft" },
+        { id: 23, player: "Tim Duncan", team: "Spurs", title: "1997 Finest Refractor", set: "Finest", grade: 9, price: 4300, date: "2026-04-02", status: "Live" },
+        { id: 24, player: "Kyrie Irving", team: "Mavericks", title: "2012 Prizm Rookie", set: "Panini Prizm", grade: 10, price: 2600, date: "2026-03-30", status: "Live" }
+      ];
+
+      const money = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      });
+
+      function initials(name) {
+        return name
+          .split(" ")
+          .map((part) => part[0])
+          .join("")
+          .slice(0, 2);
+      }
+
+      function updateMetrics(rows) {
+        const data = rows.map((row) => row.getData());
+        const total = data.reduce((sum, card) => sum + card.price, 0);
+        const grades = data.map((card) => card.grade);
+        const avgGrade = grades.length ? grades.reduce((sum, grade) => sum + grade, 0) / grades.length : 0;
+        const active = data.filter((card) => card.status === "Live").length;
+        document.getElementById("total-value").textContent = money.format(total);
+        document.getElementById("avg-grade").textContent = avgGrade.toFixed(1);
+        document.getElementById("active-count").textContent = String(active);
+      }
+
+      const table = new Tabulator("#cards-table", {
+        data: cards,
+        layout: "fitColumns",
+        height: "640px",
+        pagination: true,
+        paginationSize: 20,
+        paginationSizeSelector: [10, 20, 50],
+        movableColumns: true,
+        placeholder: "No cards match the current filters.",
+        initialSort: [{ column: "price", dir: "desc" }],
+        columns: [
+          {
+            title: "Player / Card",
+            field: "player",
+            minWidth: 260,
+            formatter(cell) {
+              const card = cell.getData();
+              return `
+                <div class="player-cell">
+                  <span class="avatar">${initials(card.player)}</span>
+                  <span>
+                    <span class="player-name">${card.player}</span>
+                    <span class="card-title">${card.title}</span>
+                  </span>
+                </div>
+              `;
+            }
+          },
+          { title: "Team", field: "team", width: 120, headerFilter: "input" },
+          { title: "Set", field: "set", minWidth: 150, headerFilter: "input" },
+          {
+            title: "Grade",
+            field: "grade",
+            width: 100,
+            hozAlign: "center",
+            formatter(cell) {
+              return `<span class="grade-pill">PSA ${cell.getValue()}</span>`;
+            }
+          },
+          {
+            title: "Value",
+            field: "price",
+            width: 130,
+            hozAlign: "right",
+            sorter: "number",
+            formatter(cell) {
+              return `<span class="price">${money.format(cell.getValue())}</span>`;
+            }
+          },
+          { title: "Listed", field: "date", width: 128, sorter: "date" },
+          {
+            title: "Status",
+            field: "status",
+            width: 110,
+            formatter(cell) {
+              const value = cell.getValue();
+              return `<span class="status-pill ${value.toLowerCase()}">${value}</span>`;
+            }
+          }
+        ],
+        dataFiltered(filters, rows) {
+          updateMetrics(rows);
+        },
+        dataLoaded(data) {
+          updateMetrics(table.getRows());
+        }
+      });
+
+      function applyFilters() {
+        const query = document.getElementById("global-search").value.trim().toLowerCase();
+        const grade = document.getElementById("grade-filter").value;
+        const status = document.getElementById("status-filter").value;
+
+        table.setFilter((card) => {
+          const searchable = `${card.player} ${card.team} ${card.title} ${card.set}`.toLowerCase();
+          const queryMatch = !query || searchable.includes(query);
+          const gradeMatch = !grade || String(card.grade) === grade;
+          const statusMatch = !status || card.status === status;
+          return queryMatch && gradeMatch && statusMatch;
+        });
+      }
+
+      document.getElementById("global-search").addEventListener("input", applyFilters);
+      document.getElementById("grade-filter").addEventListener("change", applyFilters);
+      document.getElementById("status-filter").addEventListener("change", applyFilters);
+    </script>
+  </body>
+</html>
